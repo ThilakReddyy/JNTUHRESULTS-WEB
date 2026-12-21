@@ -7,7 +7,7 @@ import { socialMediaItems } from "@/constants/socialmediaitems";
 import { ModeToggleMobile } from "../ui/toggle";
 import { useState } from "react";
 import { FaApple, FaGooglePlay } from "react-icons/fa";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Lock, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import {
   APP_STORE_URL,
   PLAY_STORE_URL,
@@ -162,6 +162,12 @@ const SideMenubar = () => {
                   >
                     <span className="sidebar-icon">{navitem.image}</span>
                     <span className="sidebar-label">{navitem.title}</span>
+                    {navitem.href === "/assistant" && (
+                      <span className="sidebar-label ml-auto text-[#AD3201]">
+                        <Lock size={16} className="lg:mr-4" aria-hidden="true" />
+                        <span className="sr-only">Locked</span>
+                      </span>
+                    )}
                   </Link>
                 );
               }
