@@ -7,6 +7,7 @@ export const dynamic = "force-static";
 const routes = [
   "",
   "/academicresult",
+  "/assistant",
   "/academicallresult",
   "/backlogreport",
   "/calendars",
@@ -25,6 +26,7 @@ const routes = [
   "/privacy",
   "/resultcontrast",
   "/syllabus",
+  "/terms",
   "/wrapped",
 ] as const;
 

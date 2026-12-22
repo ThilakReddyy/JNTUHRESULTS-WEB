@@ -1,6 +1,7 @@
 import { ArrowUpRight, Check, Lock } from "lucide-react";
 import Link from "next/link";
 import { FaGoogle } from "react-icons/fa";
+import LegalLinks from "@/components/footer/legal-links";
 
 const features = [
   "Live tool steps grounded in JNTUH Connect results & notifications",
@@ -44,6 +45,9 @@ function ComingSoon() {
         Open public result lookup
         <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
       </Link>
+      <div className="mt-5">
+        <LegalLinks />
+      </div>
     </div>
   );
 }
@@ -54,7 +58,7 @@ export default function Assistant() {
     <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center bg-background px-4 py-6 sm:py-10">
       <section
         aria-labelledby="assistant-title"
-        className="flex w-full max-w-[514px] flex-col gap-5 border border-foreground bg-card p-5 text-[13px] font-medium leading-[1.2rem] antialiased text-card-foreground sm:gap-6 sm:p-8"
+        className="flex w-full max-w-[514px] flex-col gap-5 border border-foreground dark:border-border bg-card p-5 text-[13px] font-medium leading-[1.2rem] antialiased text-card-foreground sm:gap-6 sm:p-8"
       >
         {signInUrl ? <AccessGate signInUrl={signInUrl} /> : <ComingSoon />}
       </section>
@@ -84,9 +88,8 @@ function AccessGate({ signInUrl }: { signInUrl: string }) {
           Sign in with Google to use JNTUH Assistant
         </h1>
         <p className="mt-2.5 text-sm leading-[22px] text-muted-foreground">
-          Signing in protects assistant capacity and keeps your result
-          conversations organized. Your Google account is used only for
-          assistant access.
+          You must be at least 18 to use the Assistant. We use your Google
+          account to sign you in, manage access and apply usage limits.
         </p>
       </div>
 
@@ -116,7 +119,20 @@ function AccessGate({ signInUrl }: { signInUrl: string }) {
           Continue with Google
         </a>
         <p className="mt-2 text-center text-muted-foreground">
-          We never post to your account or store your hall ticket numbers.
+          By continuing, you agree to our{" "}
+          <Link href="/terms" className="underline underline-offset-2">
+            Terms of Service
+          </Link>{" "}
+          and acknowledge our{" "}
+          <Link href="/privacy" className="underline underline-offset-2">
+            Privacy Policy
+          </Link>.
+        </p>
+        <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">
+          AI can make mistakes. Check important results on the{" "}
+          <a href="https://jntuh.ac.in/" className="underline underline-offset-2">
+            official JNTUH website
+          </a>. Not affiliated with JNTUH.
         </p>
       </div>
 

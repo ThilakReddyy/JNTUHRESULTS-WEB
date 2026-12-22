@@ -163,7 +163,7 @@ const SideMenubar = () => {
                     <span className="sidebar-icon">{navitem.image}</span>
                     <span className="sidebar-label">{navitem.title}</span>
                     {navitem.href === "/assistant" && (
-                      <span className="sidebar-label ml-auto text-[#AD3201]">
+                      <span className="sidebar-label ml-auto text-[#AD3201] dark:text-highlight-ink">
                         <Lock size={16} className="lg:mr-4" aria-hidden="true" />
                         <span className="sr-only">Locked</span>
                       </span>

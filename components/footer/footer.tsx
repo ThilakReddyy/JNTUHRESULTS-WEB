@@ -3,6 +3,7 @@ import React from "react";
 import Link from "next/link";
 import { FaApple, FaGooglePlay } from "react-icons/fa";
 import AdComponent from "../ads/adcomponent";
+import LegalLinks from "./legal-links";
 import {
   APP_STORE_URL,
   PLAY_STORE_URL,
@@ -38,6 +39,7 @@ const Footer = () => {
               <span className="text-sm font-medium">App Store</span>
             </Link>
           </div>
+          <LegalLinks />
         </div>
       </div>
       <AdComponent />

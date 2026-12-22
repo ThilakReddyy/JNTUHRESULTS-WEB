@@ -6,7 +6,8 @@ const footerLinks = [
   { label: "Help center", href: "/helpcenter" },
   { label: "FAQ", href: "/faq" },
   { label: "Channels", href: "/channels" },
-  { label: "Privacy", href: "/privacy" },
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Terms of Service", href: "/terms" },
 ];
 
 const socials = [
