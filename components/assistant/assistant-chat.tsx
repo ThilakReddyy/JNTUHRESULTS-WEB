@@ -24,9 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  useAssistantChat,
-} from "@/customhooks/assistant-chat";
+import { useAssistantChat } from "@/customhooks/assistant-chat";
 import {
   type User,
   useAssistantSession,
@@ -48,6 +46,7 @@ export default function AssistantChat({ user }: { user: User }) {
   const [dislikeId, setDislikeId] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const latestTurn = useRef<HTMLDivElement>(null);
+  const visibleHeight = useVisibleHeight();
 
   // The navbar's New chat button (in place of the bell on this page).
   const hasMessages = chat.messages.length > 0;
@@ -128,8 +127,15 @@ export default function AssistantChat({ user }: { user: User }) {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-4rem)] flex-col bg-background">
-
+    <div
+      className="flex h-[calc(100dvh-4rem)] flex-col bg-background"
+      // Fit the chat above the on-screen keyboard (4rem = the navbar).
+      style={
+        visibleHeight
+          ? { height: `calc(${visibleHeight}px - 4rem)` }
+          : undefined
+      }
+    >
       <div
         ref={scroller}
         className="relative flex-1 overflow-y-auto px-4 py-6 sm:px-6"
@@ -153,7 +159,11 @@ export default function AssistantChat({ user }: { user: User }) {
         </div>
       </div>
 
-      <Composer streaming={chat.streaming} onSend={chat.send} onStop={chat.stop} />
+      <Composer
+        streaming={chat.streaming}
+        onSend={chat.send}
+        onStop={chat.stop}
+      />
 
       <DislikeDialog
         open={dislikeId !== null}
@@ -165,6 +175,25 @@ export default function AssistantChat({ user }: { user: User }) {
       />
     </div>
   );
+}
+
+// The height of the part of the screen the student can see. It shrinks when
+// the phone's keyboard opens, which 100dvh does not do on iPhones.
+function useVisibleHeight() {
+  const [height, setHeight] = useState<number | null>(null);
+  useEffect(() => {
+    const view = window.visualViewport;
+    if (!view) return;
+    const update = () => {
+      setHeight(view.height);
+      // Undo the browser sliding the page up to show the input box.
+      if (window.scrollY > 0) window.scrollTo(0, 0);
+    };
+    update();
+    view.addEventListener("resize", update);
+    return () => view.removeEventListener("resize", update);
+  }, []);
+  return height;
 }
 
 function Empty({ name }: { name: string }) {
@@ -258,7 +287,9 @@ function CopyButton({ text }: { text: string }) {
     try {
       await navigator.clipboard.writeText(text);
     } catch {
-      toast.error("Couldn't copy. Please try again.", { position: "top-right" });
+      toast.error("Couldn't copy. Please try again.", {
+        position: "top-right",
+      });
       return;
     }
     setCopied(true);
@@ -388,7 +419,7 @@ function Composer({
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onKeyDown}
           placeholder={hint}
-          className="min-h-[44px]  flex-1 resize-none border-none border-border bg-transparent px-3 py-2.5 text-sm outline-none focus:border-foreground"
+          className="min-h-[44px]  flex-1 resize-none border-none border-border bg-transparent px-3 py-2.5 text-base outline-none focus:border-foreground sm:text-sm"
         />
         {streaming ? (
           <button

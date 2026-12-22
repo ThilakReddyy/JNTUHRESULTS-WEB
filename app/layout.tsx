@@ -1,5 +1,5 @@
 import { AssistantSessionProvider } from "@/customhooks/assistant-session";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -20,6 +20,14 @@ const inter = Inter({ subsets: ["latin"] });
 const siteUrl = new URL("https://jntuhconnect.dhethi.com");
 const siteDescription = pageMetadataDefinitions.home.description;
 const homeMetadata = createPageMetadata("home");
+
+// "resizes-content" makes Android Chrome shrink the page when the on-screen
+// keyboard opens, so full-height screens like the assistant chat stay in view.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
+};
 
 export const metadata: Metadata = {
   ...homeMetadata,
