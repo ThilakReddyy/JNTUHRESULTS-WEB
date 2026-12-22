@@ -2,8 +2,13 @@
 
 import { type ReactNode, useEffect, useState } from "react";
 import AssistantChat from "@/components/assistant/assistant-chat";
+import ComingSoon from "@/components/assistant/comingsoon";
 import GateCard from "@/components/assistant/gate-card";
 import { useAssistantSession } from "@/customhooks/assistant-session";
+
+// Set to true to open the chat to signed-in students. Until then they see
+// the coming-soon card after signing in.
+const CHAT_OPEN = false;
 
 // The assistant API sends students back with ?signin=... when sign-in fails.
 const SIGN_IN_PROBLEMS: Record<string, string> = {
@@ -12,7 +17,11 @@ const SIGN_IN_PROBLEMS: Record<string, string> = {
   unavailable: "Sign-in isn't available right now. Please try again later.",
 };
 
-export default function AssistantSession({ children }: { children: ReactNode }) {
+export default function AssistantSession({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const { session } = useAssistantSession();
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -46,6 +55,13 @@ export default function AssistantSession({ children }: { children: ReactNode }) 
   }
 
   if (session.status === "signed-in") {
+    if (!CHAT_OPEN) {
+      return (
+        <GateCard>
+          <ComingSoon />
+        </GateCard>
+      );
+    }
     return <AssistantChat user={session.user} />;
   }
 
