@@ -1,0 +1,476 @@
+"use client";
+
+import {
+  Check,
+  Copy,
+  SendHorizontal,
+  Square,
+  ThumbsDown,
+  ThumbsUp,
+} from "lucide-react";
+import {
+  type FormEvent,
+  type KeyboardEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import toast from "react-hot-toast";
+import Markdown from "@/components/assistant/markdown";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  useAssistantChat,
+} from "@/customhooks/assistant-chat";
+import {
+  type User,
+  useAssistantSession,
+} from "@/customhooks/assistant-session";
+import {
+  type AssistantMessage,
+  type Feedback,
+  MAX_QUESTION_LENGTH,
+  type Message,
+  type Step,
+} from "@/lib/assistant-chat";
+import { setStartNewChat } from "@/lib/assistant-new-chat";
+
+// A deliberately plain chat. Layout and styling are meant to be replaced.
+
+export default function AssistantChat({ user }: { user: User }) {
+  const { refresh } = useAssistantSession();
+  const chat = useAssistantChat(user.email, refresh);
+  const [dislikeId, setDislikeId] = useState<string | null>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const latestTurn = useRef<HTMLDivElement>(null);
+
+  // The navbar's New chat button (in place of the bell on this page).
+  const hasMessages = chat.messages.length > 0;
+  const { newChat } = chat;
+  useEffect(() => {
+    setStartNewChat(hasMessages ? newChat : null);
+    return () => setStartNewChat(null);
+  }, [hasMessages, newChat]);
+  // When a question is sent, it scrolls to the top of the chat with empty space
+  // below it, and the answer fills that space. The answer never scrolls the chat
+  // while it arrives; the student scrolls down to read a long one. The newest
+  // question and its answer fill at least one screen so the question can reach
+  // the top.
+  const [screenHeight, setScreenHeight] = useState(0);
+  const questions = chat.messages.filter((m) => m.role === "user").length;
+  const shownQuestions = useRef(0);
+
+  useEffect(() => {
+    const box = scroller.current;
+    if (!box) return;
+    const observer = new ResizeObserver(() =>
+      setScreenHeight(box.clientHeight),
+    );
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const box = scroller.current;
+    const turn = latestTurn.current;
+    const firstShow = shownQuestions.current === 0;
+    if (!box || !turn || questions <= shownQuestions.current) {
+      shownQuestions.current = questions;
+      return;
+    }
+    shownQuestions.current = questions;
+    const padding = parseFloat(getComputedStyle(box).paddingTop);
+    const top =
+      box.scrollTop +
+      turn.getBoundingClientRect().top -
+      box.getBoundingClientRect().top -
+      padding;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // A chat restored after a reload jumps straight to its last question.
+    box.scrollTo({ top, behavior: firstShow || calm ? "auto" : "smooth" });
+  }, [questions, screenHeight]);
+
+  const lastQuestion = chat.messages.findLastIndex((m) => m.role === "user");
+  const earlier =
+    lastQuestion < 0 ? chat.messages : chat.messages.slice(0, lastQuestion);
+  const latest = lastQuestion < 0 ? [] : chat.messages.slice(lastQuestion);
+
+  async function rate(id: string, feedback: Feedback, reason?: string) {
+    try {
+      await chat.giveFeedback(id, feedback, reason);
+      toast.success("Thanks for the feedback");
+    } catch {
+      toast.error("Couldn't send feedback. Please try again.");
+    }
+  }
+
+  function renderMessage(message: Message) {
+    return message.role === "user" ? (
+      <p
+        key={message.id}
+        className="max-w-[85%] self-end whitespace-pre-wrap bg-secondary px-4 py-2.5 text-secondary-foreground "
+      >
+        {message.content}
+      </p>
+    ) : (
+      <Answer
+        key={message.id}
+        message={message}
+        onLike={() => rate(message.id, "like")}
+        onDislike={() => setDislikeId(message.id)}
+      />
+    );
+  }
+
+  return (
+    <div className="flex h-[calc(100dvh-4rem)] flex-col bg-background">
+
+      <div
+        ref={scroller}
+        className="relative flex-1 overflow-y-auto px-4 py-6 sm:px-6"
+      >
+        <div className="mx-auto flex  flex-col gap-4 max-w-4xl mb-32">
+          {chat.loaded && chat.messages.length === 0 && (
+            <Empty name={user.name} />
+          )}
+          {earlier.map(renderMessage)}
+          {latest.length > 0 && (
+            <div
+              ref={latestTurn}
+              className="flex flex-col gap-4"
+              // 11rem = this box's top and bottom padding (py-6) plus the
+              // list's bottom margin (mb-32). Change it if those change.
+              style={{ minHeight: `calc(${screenHeight}px - 11rem)` }}
+            >
+              {latest.map(renderMessage)}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <Composer streaming={chat.streaming} onSend={chat.send} onStop={chat.stop} />
+
+      <DislikeDialog
+        open={dislikeId !== null}
+        onClose={() => setDislikeId(null)}
+        onSubmit={(reason) => {
+          if (dislikeId) rate(dislikeId, "dislike", reason);
+          setDislikeId(null);
+        }}
+      />
+    </div>
+  );
+}
+
+function Empty({ name }: { name: string }) {
+  const firstName = name.split(" ")[0] || name;
+  return (
+    <div className="py-16 text-center">
+      <h2 className="text-2xl font-bold">
+        Hi {firstName}, what do you want to know?
+      </h2>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Ask about results, backlogs, credits, comparisons of up to 5 roll
+        numbers, notifications or the academic calendar.
+      </p>
+    </div>
+  );
+}
+
+function seconds(ms?: number) {
+  return ms === undefined ? "" : `${(ms / 1000).toFixed(1)}s`;
+}
+
+function Answer({
+  message,
+  onLike,
+  onDislike,
+}: {
+  message: AssistantMessage;
+  onLike: () => void;
+  onDislike: () => void;
+}) {
+  const streaming = message.status === "streaming";
+  const canRate = message.status === "complete" && message.messageId;
+  return (
+    <article className=" p-4 max-w-4xl" aria-busy={streaming}>
+      {message.content ? (
+        <div className="text-sm leading-6">
+          <Markdown text={message.content} streaming={streaming} />
+        </div>
+      ) : (
+        streaming && <CurrentStep steps={message.steps} />
+      )}
+
+      {message.status === "stopped" && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          You stopped this answer.
+        </p>
+      )}
+      {message.error && (
+        <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-400">
+          {message.error}
+        </p>
+      )}
+
+      {canRate && (
+        <footer className="mt-3 flex gap-2   text-xs">
+          <button
+            type="button"
+            onClick={onLike}
+            aria-pressed={message.feedback === "like"}
+            aria-label="Helpful"
+            className="inline-flex items-center gap-1  px-2 py-1 aria-pressed:bg-muted aria-pressed:font-semibold"
+          >
+            <ThumbsUp aria-hidden="true" className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={onDislike}
+            aria-pressed={message.feedback === "dislike"}
+            aria-label="Not helpful"
+            className="inline-flex items-center gap-1  px-2 py-1 aria-pressed:bg-muted aria-pressed:font-semibold"
+          >
+            <ThumbsDown aria-hidden="true" className="h-3.5 w-3.5" />
+          </button>
+          <CopyButton text={message.content} />
+        </footer>
+      )}
+    </article>
+  );
+}
+
+const COPIED_MS = 3000;
+
+/** Copies the answer; the icon turns into a tick for a few seconds. */
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      toast.error("Couldn't copy. Please try again.", { position: "top-right" });
+      return;
+    }
+    setCopied(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), COPIED_MS);
+  }
+
+  const Icon = copied ? Check : Copy;
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      aria-label={copied ? "Copied" : "Copy answer"}
+      className="inline-flex items-center gap-1  px-2 py-1"
+    >
+      <Icon
+        key={copied ? "copied" : "copy"}
+        aria-hidden="true"
+        className="h-3.5 w-3.5 motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:fade-in motion-safe:duration-200"
+      />
+      <span role="status" className="sr-only">
+        {copied ? "Copied" : ""}
+      </span>
+    </button>
+  );
+}
+
+/** Where "Thinking…" was: what the assistant is doing right now. */
+function CurrentStep({ steps }: { steps: Step[] }) {
+  // "roll-numbers" only says which roll numbers were found in the question;
+  // every other step is a tool call.
+  const toolCalls = steps.filter((s) => s.id !== "roll-numbers");
+  const running = toolCalls.findLast((s) => s.status === "running");
+  const text = running
+    ? running.text
+    : toolCalls.length > 0
+      ? "Preparing your answer"
+      : "Thinking";
+  return (
+    <p
+      role="status"
+      aria-live="polite"
+      className="text-sm text-muted-foreground motion-safe:animate-pulse"
+    >
+      {text}…
+    </p>
+  );
+}
+
+const HINTS = {
+  wide: "Ask about results, compare up to 5 roll numbers, or calendars…",
+  narrow: "Ask about results or calendars…",
+  tiny: "Ask a question…",
+};
+
+function Composer({
+  streaming,
+  onSend,
+  onStop,
+}: {
+  streaming: boolean;
+  onSend: (text: string) => void;
+  onStop: () => void;
+}) {
+  const [text, setText] = useState("");
+  const input = useRef<HTMLTextAreaElement>(null);
+
+  function submit(event?: FormEvent) {
+    event?.preventDefault();
+    if (streaming || !text.trim()) return;
+    onSend(text);
+    setText("");
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    // Enter sends; Shift+Enter adds a new line.
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing
+    ) {
+      event.preventDefault();
+      submit();
+    }
+  }
+
+  // Shorter hints on narrower screens, so the hint fits on one line.
+  const [hint, setHint] = useState(HINTS.wide);
+  useEffect(() => {
+    const narrow = window.matchMedia("(max-width: 639px)");
+    const tiny = window.matchMedia("(max-width: 359px)");
+    const update = () =>
+      setHint(
+        tiny.matches ? HINTS.tiny : narrow.matches ? HINTS.narrow : HINTS.wide,
+      );
+    update();
+    narrow.addEventListener("change", update);
+    tiny.addEventListener("change", update);
+    return () => {
+      narrow.removeEventListener("change", update);
+      tiny.removeEventListener("change", update);
+    };
+  }, []);
+
+  // Grow with the text, up to about six lines. The hint never makes it grow:
+  // an empty box stays one line high.
+  useEffect(() => {
+    const box = input.current;
+    if (!box) return;
+    box.style.height = "auto";
+    if (text) box.style.height = `${Math.min(box.scrollHeight, 160)}px`;
+  }, [text, hint]);
+
+  const nearLimit = text.length > MAX_QUESTION_LENGTH - 200;
+  return (
+    <form onSubmit={submit} className=" px-4 mb-3 sm:px-6">
+      <div className="mx-auto flex max-w-4xl items-end gap-2 border ">
+        <label htmlFor="assistant-input" className="sr-only">
+          Message JNTUH Assistant
+        </label>
+        <textarea
+          id="assistant-input"
+          ref={input}
+          rows={1}
+          value={text}
+          maxLength={MAX_QUESTION_LENGTH}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={onKeyDown}
+          placeholder={hint}
+          className="min-h-[44px]  flex-1 resize-none border-none border-border bg-transparent px-3 py-2.5 text-sm outline-none focus:border-foreground"
+        />
+        {streaming ? (
+          <button
+            type="button"
+            onClick={onStop}
+            className="inline-flex min-h-[44px] items-center gap-1.5 border-none border-foreground px-4 text-sm font-semibold"
+          >
+            <Square aria-hidden="true" className="h-3.5 w-3.5" />
+          </button>
+        ) : (
+          <button
+            type="submit"
+            disabled={!text.trim()}
+            className="inline-flex min-h-[44px] items-center gap-1.5 bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+          >
+            <SendHorizontal aria-hidden="true" className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+      <p className="mx-auto mt-2 flex   max-w-3xl justify-center gap-2 text-xs text-muted-foreground">
+        <span>
+          AI can make mistakes. Check important results on the official JNTUH
+          website.
+        </span>
+        {nearLimit && (
+          <span>
+            {text.length}/{MAX_QUESTION_LENGTH}
+          </span>
+        )}
+      </p>
+    </form>
+  );
+}
+
+function DislikeDialog({
+  open,
+  onClose,
+  onSubmit,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onSubmit: (reason: string) => void;
+}) {
+  const [reason, setReason] = useState("");
+  useEffect(() => {
+    if (open) setReason("");
+  }, [open]);
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>What didn&apos;t work out?</DialogTitle>
+        </DialogHeader>
+        <label htmlFor="dislike-reason" className="text-sm font-medium">
+          Details (optional)
+        </label>
+        <textarea
+          id="dislike-reason"
+          value={reason}
+          maxLength={1000}
+          rows={4}
+          onChange={(e) => setReason(e.target.value)}
+          placeholder="Tell us what was wrong or missing…"
+          className="w-full resize-y border border-border bg-background p-2 text-sm"
+        />
+        <DialogFooter className="gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="border border-border px-4 py-2 text-sm"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => onSubmit(reason)}
+            className="bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+          >
+            Submit
+          </button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

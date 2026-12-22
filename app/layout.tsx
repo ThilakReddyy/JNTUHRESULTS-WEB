@@ -1,3 +1,4 @@
+import { AssistantSessionProvider } from "@/customhooks/assistant-session";
 import type { Metadata } from "next";
 
 import { Inter } from "next/font/google";
@@ -103,12 +104,14 @@ export default function RootLayout({
             <NavBarProvider>
               <Navbar />
               <main className="min-h-screen pt-16">
-                <SideMenubar />
-                <div id="app-content" className="min-h-[calc(100vh-4rem)]">
-                  {/* <NotificationPopUp /> */}
-                  {/* <Pwa /> */}
-                  {children}
-                </div>
+                <AssistantSessionProvider>
+                  <SideMenubar />
+                  <div id="app-content" className="min-h-[calc(100vh-4rem)]">
+                    {/* <NotificationPopUp /> */}
+                    {/* <Pwa /> */}
+                    {children}
+                  </div>
+                </AssistantSessionProvider>
                 <div className=" md:block">
                   <Toaster position="bottom-right" reverseOrder={false} />
                 </div>

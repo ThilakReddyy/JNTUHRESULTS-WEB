@@ -1,4 +1,6 @@
 "use client";
+import AccountMenu from "@/components/assistant/account-menu";
+import { useAssistantSession } from "@/customhooks/assistant-session";
 import { useSidebarContext } from "@/customhooks/sidebarhook";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -17,6 +19,7 @@ import {
 const SideMenubar = () => {
   const { sidebar, toggleSidebar, collapsed, toggleCollapsed, hydrated } =
     useSidebarContext();
+  const { session } = useAssistantSession();
   const pathname = usePathname();
   const [toggleResult, setToggleResult] = useState(false);
   const isIOS = useMobilePlatform() === "ios";
@@ -24,7 +27,7 @@ const SideMenubar = () => {
   const getButtonClass = (href: string) => {
     const path = "/" + pathname.split("/")[1];
 
-    return `flex w-full border border-transparent text-sm items-center gap-4 py-3.5 px-3 hover:border-border hover:border-x-0 hover:bg-muted transition-colors group ${
+    return `flex w-full border border-transparent text-sm items-center gap-4 py-3.5 px-3 hover:border-border hover:border-r-0 hover:bg-muted transition-colors group ${
       href === path
         ? "border-border text-primary bg-muted"
         : "text-muted-foreground"
@@ -162,7 +165,7 @@ const SideMenubar = () => {
                   >
                     <span className="sidebar-icon">{navitem.image}</span>
                     <span className="sidebar-label">{navitem.title}</span>
-                    {navitem.href === "/assistant" && (
+                    {navitem.href === "/assistant" && session.status === "signed-out" && (
                       <span className="sidebar-label ml-auto text-[#AD3201] dark:text-highlight-ink">
                         <Lock size={16} className="lg:mr-4" aria-hidden="true" />
                         <span className="sr-only">Locked</span>
@@ -174,6 +177,12 @@ const SideMenubar = () => {
             })}
           </div>
         </div>
+        {/* Large screens: the signed-in user's account, at the bottom. */}
+        {session.status === "signed-in" && (
+          <div className="sidebar-section mt-auto hidden border-t border-border p-2 lg:block">
+            <AccountMenu variant="sidebar" />
+          </div>
+        )}
       </div>
       <div className="px-3 pb-3 md:hidden">
         <Link
@@ -214,9 +223,19 @@ const SideMenubar = () => {
           </div>
         </Link>
       </div>
-      <div className=" mb-[5px] lg:hidden flex justify-center">
-        <ModeToggleMobile />
-      </div>
+      {session.status === "signed-in" ? (
+        // Small screens: the signed-in user's account, beside the theme toggle.
+        <div className="flex items-center gap-3 px-3 pb-3 lg:hidden">
+          <div className="min-w-0 flex-1">
+            <AccountMenu variant="card" />
+          </div>
+          <ModeToggleMobile />
+        </div>
+      ) : (
+        <div className=" mb-[5px] lg:hidden flex justify-center">
+          <ModeToggleMobile />
+        </div>
+      )}
       <footer className="lg:hidden border-t">
         <div className="bottom-0  w-full">
           <div className="flex justify-center m-2 mt-4  gap-4 text-xs text-grey-400">
