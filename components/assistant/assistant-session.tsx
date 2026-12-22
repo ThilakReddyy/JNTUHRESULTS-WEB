@@ -3,12 +3,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import AssistantChat from "@/components/assistant/assistant-chat";
 import GateCard from "@/components/assistant/gate-card";
-import SignedIn from "@/components/assistant/signed-in";
 import { useAssistantSession } from "@/customhooks/assistant-session";
-
-// Set to true to open the chat to signed-in students. Until then they see
-// a "thanks for signing up" card after signing in.
-const CHAT_OPEN = false;
 
 // The assistant API sends students back with ?signin=... when sign-in fails.
 const SIGN_IN_PROBLEMS: Record<string, string> = {
@@ -55,13 +50,6 @@ export default function AssistantSession({
   }
 
   if (session.status === "signed-in") {
-    if (!CHAT_OPEN) {
-      return (
-        <GateCard>
-          <SignedIn user={session.user} />
-        </GateCard>
-      );
-    }
     return <AssistantChat user={session.user} />;
   }
 
