@@ -6,6 +6,7 @@ import GateCard from "@/components/assistant/gate-card";
 export default function Assistant() {
   const signInUrl = process.env.NEXT_PUBLIC_ASSISTANT_GOOGLE_AUTH_URL;
   const apiUrl = process.env.NEXT_PUBLIC_ASSISTANT_URL?.replace(/\/+$/, "");
+
   if (!signInUrl || !apiUrl) {
     return (
       <GateCard>
