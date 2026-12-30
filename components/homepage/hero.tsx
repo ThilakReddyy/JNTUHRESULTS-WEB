@@ -144,8 +144,10 @@ const Hero = () => {
           </Link>
         </div>
 
+        {/* Desktop: the card ends level with the assistant link, the last line
+            of the intro, so the two columns line up. */}
         <form
-          className="border border-border bg-background shadow-[4px_4px_0_hsl(var(--shadow))] lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center"
+          className="border border-border bg-background shadow-[4px_4px_0_hsl(var(--shadow))] lg:col-start-2 lg:row-start-1 lg:self-end"
           toolname="check_jntuh_result"
           tooldescription="Look up a JNTUH result for a hall ticket number and open the selected result view."
           toolautosubmit=""
