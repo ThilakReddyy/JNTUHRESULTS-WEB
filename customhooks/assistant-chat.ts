@@ -41,7 +41,11 @@ export function clearSavedChats() {
  * The current chat. The server keeps the conversation; this tab keeps a copy
  * in sessionStorage so a refresh doesn't lose it. "New chat" starts over.
  */
-export function useAssistantChat(email: string, onSignedOut: () => void) {
+export function useAssistantChat(
+  email: string,
+  onSignedOut: () => void,
+  onUnavailable?: () => void,
+) {
   const storageKey = STORAGE_PREFIX + email;
   const [chatId, setChatId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -124,6 +128,8 @@ export function useAssistantChat(email: string, onSignedOut: () => void) {
         } else if (error instanceof AssistantError) {
           finish({ status: "failed", error: error.message });
           if (error.status === 401) onSignedOut();
+          // The assistant was switched off on the server.
+          if (error.status === 503) onUnavailable?.();
           // The server no longer knows this chat, so the next question starts a new one.
           if (error.status === 404) setChatId(null);
         } else {

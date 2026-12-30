@@ -61,6 +61,23 @@ async function errorFrom(response: Response): Promise<AssistantError> {
   return new AssistantError(response.status, text);
 }
 
+/**
+ * Whether the assistant is taking questions right now. It is switched off on
+ * the server when needed. Returns null when the server can't be reached, so a
+ * network blip doesn't show the "unavailable" notice.
+ */
+export async function fetchAvailability(): Promise<boolean | null> {
+  try {
+    const response = await fetch(`${assistantUrl}/status`, { cache: "no-store" });
+    if (!response.ok) return null;
+    const body: unknown = await response.json();
+    const available = (body as { available?: unknown } | null)?.available;
+    return typeof available === "boolean" ? available : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Read server-sent events: blocks of "event:" and "data:" lines split by a blank line. */
 async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenerator<StreamEvent> {
   const reader = body.getReader();

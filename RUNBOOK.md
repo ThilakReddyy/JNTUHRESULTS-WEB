@@ -46,6 +46,12 @@ A configuration change requires rebuilding the static site.
 
 `202` means the backend queued a scrape. Show the pending state and retry after the worker has time to process. If it persists, use the backend `RUNBOOK.md` to check RabbitMQ, the result worker, PostgreSQL, Redis, and JNTUH upstream availability.
 
+## Assistant says "not available right now"
+
+The `/assistant` page checks `GET {NEXT_PUBLIC_ASSISTANT_URL}/status` when it opens. `{"available": false}` means the assistant's kill switch is on (`ASSISTANT_ENABLED=false` on the assistant server): the page shows a notice and disables the message box, and checks again every minute and when the tab is shown, so it comes back by itself. A question refused with `503` shows the same notice. If `/status` can't be reached, no notice is shown.
+
+To check: `curl -s https://jntuhconnect-assistant.dhethi.com/status`. Turning the assistant back on is done on the assistant server, not here.
+
 ## One result page crashes or renders incorrectly
 
 - Capture response status/shape with sensitive values redacted.

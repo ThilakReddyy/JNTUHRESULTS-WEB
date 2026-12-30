@@ -17,6 +17,7 @@ import {
 } from "react";
 import toast from "react-hot-toast";
 import Markdown from "@/components/assistant/markdown";
+import UnavailableNotice from "@/components/assistant/unavailable-notice";
 import {
   Dialog,
   DialogContent,
@@ -40,9 +41,18 @@ import { setStartNewChat } from "@/lib/assistant-new-chat";
 
 // A deliberately plain chat. Layout and styling are meant to be replaced.
 
-export default function AssistantChat({ user }: { user: User }) {
+export default function AssistantChat({
+  user,
+  available = true,
+  onUnavailable,
+}: {
+  user: User;
+  // False while the assistant is switched off on the server.
+  available?: boolean;
+  onUnavailable?: () => void;
+}) {
   const { refresh } = useAssistantSession();
-  const chat = useAssistantChat(user.email, refresh);
+  const chat = useAssistantChat(user.email, refresh, onUnavailable);
   const [dislikeId, setDislikeId] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const latestTurn = useRef<HTMLDivElement>(null);
@@ -141,6 +151,7 @@ export default function AssistantChat({ user }: { user: User }) {
         className="relative flex-1 overflow-y-auto px-4 py-6 sm:px-6"
       >
         <div className="mx-auto flex  flex-col gap-4 max-w-4xl mb-32">
+          {!available && <UnavailableNotice />}
           {chat.loaded && chat.messages.length === 0 && (
             <Empty name={user.name} />
           )}
@@ -160,6 +171,7 @@ export default function AssistantChat({ user }: { user: User }) {
       </div>
 
       <Composer
+        disabled={!available}
         streaming={chat.streaming}
         onSend={chat.send}
         onStop={chat.stop}
@@ -346,10 +358,12 @@ const HINTS = {
 };
 
 function Composer({
+  disabled,
   streaming,
   onSend,
   onStop,
 }: {
+  disabled: boolean;
   streaming: boolean;
   onSend: (text: string) => void;
   onStop: () => void;
@@ -359,7 +373,7 @@ function Composer({
 
   function submit(event?: FormEvent) {
     event?.preventDefault();
-    if (streaming || !text.trim()) return;
+    if (disabled || streaming || !text.trim()) return;
     onSend(text);
     setText("");
   }
@@ -418,7 +432,10 @@ function Composer({
           maxLength={MAX_QUESTION_LENGTH}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder={hint}
+          disabled={disabled}
+          placeholder={
+            disabled ? "JNTUH Assistant is not available right now" : hint
+          }
           className="min-h-[44px]  flex-1 resize-none border-none border-border bg-transparent px-3 py-2.5 text-base outline-none focus:border-foreground sm:text-sm"
         />
         {streaming ? (
@@ -432,7 +449,8 @@ function Composer({
         ) : (
           <button
             type="submit"
-            disabled={!text.trim()}
+            disabled={disabled || !text.trim()}
+            aria-label="Send"
             className="inline-flex min-h-[44px] items-center gap-1.5 bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
           >
             <SendHorizontal aria-hidden="true" className="h-4 w-4" />

@@ -3,6 +3,8 @@
 import { type ReactNode, useEffect, useState } from "react";
 import AssistantChat from "@/components/assistant/assistant-chat";
 import GateCard from "@/components/assistant/gate-card";
+import UnavailableNotice from "@/components/assistant/unavailable-notice";
+import { useAssistantAvailability } from "@/customhooks/assistant-availability";
 import { useAssistantSession } from "@/customhooks/assistant-session";
 
 // The assistant API sends students back with ?signin=... when sign-in fails.
@@ -18,6 +20,7 @@ export default function AssistantSession({
   children: ReactNode;
 }) {
   const { session } = useAssistantSession();
+  const { available, markUnavailable } = useAssistantAvailability();
   const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {
@@ -50,11 +53,18 @@ export default function AssistantSession({
   }
 
   if (session.status === "signed-in") {
-    return <AssistantChat user={session.user} />;
+    return (
+      <AssistantChat
+        user={session.user}
+        available={available !== false}
+        onUnavailable={markUnavailable}
+      />
+    );
   }
 
   return (
     <GateCard>
+      {available === false && <UnavailableNotice />}
       {problem && (
         <p
           role="alert"
