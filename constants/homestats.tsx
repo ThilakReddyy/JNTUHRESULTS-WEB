@@ -37,7 +37,7 @@ export const homeStats: HomeStat[] = [
     icon: Search,
   },
   {
-    value: "2.3L+",
+    value: "2.5L+",
     label: "Roll numbers searched",
     detail: "Student roll numbers looked up on the platform so far.",
     icon: ScanSearch,
