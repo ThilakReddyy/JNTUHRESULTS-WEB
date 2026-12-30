@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { ArrowRight, Lock } from "lucide-react";
+import { ArrowRight, Lock, Sparkles } from "lucide-react";
 
 import { setupPush } from "@/customhooks/setupPush";
 
@@ -133,6 +133,15 @@ const Hero = () => {
             SGPA and CGPA, pending backlogs and earned credits — merged,
             calculated and cached so it loads instantly.
           </p>
+
+          <Link
+            href="/assistant"
+            className="mt-5 inline-flex items-center gap-2 border border-border bg-background px-3 py-2 text-sm font-semibold transition-colors hover:bg-secondary"
+          >
+            <Sparkles size={14} aria-hidden="true" className="text-highlight" />
+            New: ask JNTUH Assistant about your results
+            <ArrowRight size={14} aria-hidden="true" />
+          </Link>
         </div>
 
         <form
