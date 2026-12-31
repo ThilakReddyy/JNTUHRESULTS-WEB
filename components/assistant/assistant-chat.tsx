@@ -400,7 +400,7 @@ function CurrentStep({ steps }: { steps: Step[] }) {
   );
 }
 
-const PLACEHOLDER = "Ask JNTUH Assistant";
+const PLACEHOLDER = "Ask about your results…";
 
 function Composer({
   disabled,
