@@ -1,9 +1,9 @@
 "use client";
 
 import {
+  ArrowUp,
   Check,
   Copy,
-  SendHorizontal,
   Sparkles,
   Square,
   ThumbsDown,
@@ -120,6 +120,8 @@ export default function AssistantChat({
       streaming={chat.streaming}
       onSend={chat.send}
       onStop={chat.stop}
+      // No disclaimer on a new chat: only the greeting and the box.
+      showDisclaimer={!fresh}
     />
   );
 
@@ -381,22 +383,20 @@ function CurrentStep({ steps }: { steps: Step[] }) {
   );
 }
 
-const HINTS = {
-  wide: "Ask about results, compare up to 5 roll numbers, or calendars…",
-  narrow: "Ask about results or calendars…",
-  tiny: "Ask a question…",
-};
+const PLACEHOLDER = "Ask JNTUH Assistant";
 
 function Composer({
   disabled,
   streaming,
   onSend,
   onStop,
+  showDisclaimer = true,
 }: {
   disabled: boolean;
   streaming: boolean;
   onSend: (text: string) => void;
   onStop: () => void;
+  showDisclaimer?: boolean;
 }) {
   const [text, setText] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
@@ -420,32 +420,14 @@ function Composer({
     }
   }
 
-  // Shorter hints on narrower screens, so the hint fits on one line.
-  const [hint, setHint] = useState(HINTS.wide);
-  useEffect(() => {
-    const narrow = window.matchMedia("(max-width: 639px)");
-    const tiny = window.matchMedia("(max-width: 359px)");
-    const update = () =>
-      setHint(
-        tiny.matches ? HINTS.tiny : narrow.matches ? HINTS.narrow : HINTS.wide,
-      );
-    update();
-    narrow.addEventListener("change", update);
-    tiny.addEventListener("change", update);
-    return () => {
-      narrow.removeEventListener("change", update);
-      tiny.removeEventListener("change", update);
-    };
-  }, []);
-
-  // Grow with the text, up to about six lines. The hint never makes it grow:
-  // an empty box stays one line high.
+  // Grow with the text, up to about six lines. An empty box stays one line
+  // high.
   useEffect(() => {
     const box = input.current;
     if (!box) return;
     box.style.height = "auto";
     if (text) box.style.height = `${Math.min(box.scrollHeight, 160)}px`;
-  }, [text, hint]);
+  }, [text]);
 
   const nearLimit = text.length > MAX_QUESTION_LENGTH - 200;
   return (
@@ -464,7 +446,9 @@ function Composer({
           onKeyDown={onKeyDown}
           disabled={disabled}
           placeholder={
-            disabled ? "JNTUH Assistant is not available right now" : hint
+            disabled
+              ? "JNTUH Assistant is not available right now"
+              : PLACEHOLDER
           }
           className="min-h-[44px]  flex-1 resize-none border-none border-border bg-transparent px-3 py-2.5 text-base outline-none focus:border-foreground sm:text-sm"
         />
@@ -472,6 +456,7 @@ function Composer({
           <button
             type="button"
             onClick={onStop}
+            aria-label="Stop"
             className="inline-flex min-h-[44px] items-center gap-1.5 border-none border-foreground px-4 text-sm font-semibold"
           >
             <Square aria-hidden="true" className="h-3.5 w-3.5" />
@@ -483,21 +468,29 @@ function Composer({
             aria-label="Send"
             className="inline-flex min-h-[44px] items-center gap-1.5 bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
           >
-            <SendHorizontal aria-hidden="true" className="h-4 w-4" />
+            <ArrowUp
+              aria-hidden="true"
+              className="h-5 w-5"
+              strokeWidth={2.25}
+            />
           </button>
         )}
       </div>
-      <p className="mx-auto mt-2 flex   max-w-3xl justify-center gap-2 text-xs text-muted-foreground">
-        <span>
-          AI can make mistakes. Check important results on the official JNTUH
-          website.
-        </span>
-        {nearLimit && (
-          <span>
-            {text.length}/{MAX_QUESTION_LENGTH}
-          </span>
-        )}
-      </p>
+      {(showDisclaimer || nearLimit) && (
+        <p className="mx-auto mt-2 flex   max-w-3xl justify-center gap-2 text-xs text-muted-foreground">
+          {showDisclaimer && (
+            <span>
+              AI can make mistakes. Check important results on the official
+              JNTUH website.
+            </span>
+          )}
+          {nearLimit && (
+            <span>
+              {text.length}/{MAX_QUESTION_LENGTH}
+            </span>
+          )}
+        </p>
+      )}
     </form>
   );
 }
