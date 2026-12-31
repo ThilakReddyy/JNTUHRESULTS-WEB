@@ -8,8 +8,7 @@ export default function PrivacyPolicy() {
       summary={
         <>
           Thilak Reddy operates JNTUH Connect. You can check results without
-          signing in. Only the upcoming web Assistant will require a Google
-          account. See our <Link href="/terms">Terms of Service</Link>.
+          signing in. Only the web Assistant requires a Google account. See our <Link href="/terms">Terms of Service</Link>.
         </>
       }
       sections={[
@@ -86,29 +85,29 @@ export default function PrivacyPolicy() {
         },
         {
           id: "assistant",
-          heading: "Upcoming web Assistant",
+          heading: "JNTUH Assistant",
           content: (
             <>
               <p>
-                The <Link href="/assistant">Assistant</Link> is not public yet.
-                These plans apply only to the web Assistant. You must be at
-                least 18. Any signed-in user will be able to enter up to five
-                roll numbers per question, including numbers belonging to others.
+                These details apply only to the web{" "}
+                <Link href="/assistant">Assistant</Link>. You must be at least
+                18 to use it. Any signed-in user can enter up to five roll
+                numbers per question, including numbers belonging to others.
                 Use only records you have permission to access.
               </p>
               <p>
-                The browser will send questions to assistant.dhethi.com,
-                hosted in India behind Cloudflare Tunnel. Read-only tools
-                retrieve results, backlogs, credits, notifications and calendars.
-                The OpenAI API receives the question, earlier messages in the
-                current chat and tool results. These may include names, roll
-                numbers, marks, SGPA, CGPA and backlogs. The current development
-                version also sends the father’s name. We plan to remove
-                that field from AI input before launch.
+                Your browser sends questions to jntuhconnect-assistant.dhethi.com,
+                which runs on our own server in India behind Cloudflare Tunnel.
+                Read-only tools retrieve results, backlogs, credits, grace marks
+                eligibility, class ranks, notifications and calendars. The OpenAI
+                API receives your question, earlier messages in the current chat
+                and tool results. These may include names, roll numbers, marks,
+                SGPA, CGPA and backlogs. We remove the father’s name from tool
+                results before they reach the AI model.
               </p>
               <p>
-                We do not plan to sell Assistant data or use it for ads or
-                model training. Under{" "}
+                We do not sell Assistant data or use it for ads or model
+                training. Under{" "}
                 <a href="https://developers.openai.com/api/docs/guides/your-data">
                   OpenAI’s API data controls
                 </a>, training is off by default unless the customer opts in.
@@ -121,43 +120,48 @@ export default function PrivacyPolicy() {
         },
         {
           id: "account",
-          heading: "Planned sign-in and retention",
+          heading: "Sign-in, chats and retention",
           content: (
             <>
               <p>
-                Before your first question, Google OpenID Connect will request
-                openid, email and profile. We plan to keep your Google account
-                ID, email, name, account status, creation time and last login.
-                We will not store a profile picture. Google data is for sign-in,
-                usage limits and account management only, subject to the{" "}
+                Before your first question, Google OpenID Connect requests
+                openid, email and profile. We keep your Google account ID, email,
+                name, account status, creation time and last login. We do not
+                store a profile picture. Google data is used for sign-in, usage
+                limits and account management only, subject to the{" "}
                 <a href="https://developers.google.com/terms/api-services-user-data-policy">
                   Google API Services User Data Policy
                 </a>.
               </p>
               <p>
-                A signed, necessary session cookie from assistant.dhethi.com
-                will last about seven days with Secure, HttpOnly and SameSite=Lax
-                settings. It is for authentication only. The current chat will
-                stay in the tab’s session storage until logout or tab closure.
-                There will be no saved conversation history to reopen.
+                A signed, necessary session cookie from
+                jntuhconnect-assistant.dhethi.com lasts about seven days with
+                Secure, HttpOnly and SameSite=Lax settings. It is for
+                authentication only. The current chat also stays in the tab’s
+                session storage until you start a new chat, log out or close the
+                tab.
               </p>
               <p>
-                To monitor performance and abuse, we plan to keep usage records
-                for six months. These include the question with roll numbers
-                replaced by [ROLL], a keyed hash of your account ID in place
-                of your name or email, tool names,
-                outcome, response time, token counts, feedback and time.
-                The identifier is pseudonymous. Other details you type may
-                remain. Only downvoted answers or a small quality sample will
-                be kept for review, for 30 days.
+                Our server saves each chat linked to your account: your questions
+                and the answers in full, including any roll numbers you entered,
+                whether an answer was stopped or failed, any like or dislike with
+                its reason, token counts, cost and time. We use these records to
+                apply usage limits, fix wrong answers and prevent abuse.
               </p>
               <p>
-                We plan to delete accounts after two years of inactivity.
-                To delete your account and associated usage log, email us from
-                the sign-in address. You can also revoke access in your{" "}
+                To monitor answer quality we send traces to Langfuse, a hosted
+                monitoring service. Before they leave our server, roll numbers,
+                email addresses and phone numbers are replaced with placeholders,
+                and your account is replaced by a pseudonymous code. Student names
+                in results are kept. Server logs are deleted after 14 days.
+              </p>
+              <p>
+                We keep your account and saved chats until you ask us to delete
+                them. To delete them, email us from the address you signed in
+                with. You can also revoke access in your{" "}
                 <a href="https://myaccount.google.com/permissions">Google settings</a>.
-                Revocation alone does not delete records. Retention periods
-                are subject to applicable legal requirements.
+                Revocation alone does not delete records. Retention is subject
+                to applicable legal requirements.
               </p>
             </>
           ),
@@ -167,7 +171,8 @@ export default function PrivacyPolicy() {
           heading: "Hosting and security",
           content: (
             <p>
-              The results service runs on AWS EC2 in Mumbai, India. Cloudflare
+              The results service runs on AWS EC2 in Mumbai, India. The
+              Assistant runs on our own server in India. Cloudflare
               handles traffic and may process IP addresses and request details.
               Providers may process data outside India. We use HTTPS to protect
               data in transit to our services. No system can guarantee complete

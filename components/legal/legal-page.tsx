@@ -24,7 +24,7 @@ export default function LegalPage({ title, summary, sections }: LegalPageProps) 
           {title}
         </h1>
         <p className="mb-5 text-sm text-muted-foreground">
-          Last updated <time dateTime="2026-12-22">22 December 2026</time> · Effective on publication
+          Last updated <time dateTime="2026-12-31">31 December 2026</time> · Effective on publication
         </p>
         <p>{summary}</p>
       </header>

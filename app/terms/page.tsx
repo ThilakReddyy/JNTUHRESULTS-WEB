@@ -55,8 +55,8 @@ export default function Terms() {
                 parent’s or guardian’s consent where required by law.
               </p>
               <p>
-                The Assistant is coming soon. When it opens, sign in with
-                your own Google account before asking your first question.
+                Sign in with your own Google account before asking your first
+                question.
                 Use only one Assistant account per person. Keep your credentials
                 private, sign out on shared devices and report suspected
                 unauthorized access promptly. Public result lookup remains
@@ -97,8 +97,10 @@ export default function Terms() {
           heading: "Limits and suspension",
           content: (
             <p>
-              We plan to allow up to 10 questions per minute and 100 per day
-              per Assistant account, with up to five roll numbers per question.
+              Each Assistant account can ask up to 10 questions per minute and
+              150 questions in any 24 hours, with up to five roll numbers per
+              question. Daily model usage per account and in total is also
+              capped, so the Assistant may pause until midnight India time.
               We may change limits or pause features to manage demand. We may
               restrict access, suspend or block accounts for misuse, violations
               of these terms or risks to people or the service. Contact us if
