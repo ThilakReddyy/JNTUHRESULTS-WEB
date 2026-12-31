@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { formatResultMark } from "./formatResultMark";
+import { semesterGpaWithBacklogs } from "./gpa";
 
 const ACADEMIC_YEARS = [
   { label: "I YEAR", semesters: ["1-1", "1-2"] },
@@ -22,10 +23,13 @@ const CmmSemesterTable = ({
   semester,
   position,
   rowCount,
+  withBacklogs,
 }: {
   semester: Record<string, any>;
   position: number;
   rowCount: number;
+  // Only the academic result has real credits for failed subjects.
+  withBacklogs: boolean;
 }) => (
   <section className="h-full min-w-0 bg-[#edf3e7] text-[#17211e] dark:bg-[#111827] dark:text-gray-100">
     <div className="flex min-h-9 items-center justify-between border-b border-[#2a342f] bg-[#e7ebe2] px-3 py-2 dark:border-white/[0.15] dark:bg-[#172033]">
@@ -38,8 +42,17 @@ const CmmSemesterTable = ({
       <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#53605a] dark:text-gray-400">
         SGPA
         <strong className="ml-1.5 text-[11px] text-[#17211e] dark:text-gray-100">
-          {hasFailedSubject(semester) ? "-" : (semester.semesterSGPA ?? "—")}
+          {hasFailedSubject(semester)
+            ? (withBacklogs && semesterGpaWithBacklogs(semester)) || "-"
+            : (semester.semesterSGPA ?? "—")}
         </strong>
+        {withBacklogs &&
+          hasFailedSubject(semester) &&
+          semesterGpaWithBacklogs(semester) && (
+            <span className="ml-1 normal-case tracking-normal">
+              (with backlogs)
+            </span>
+          )}
       </span>
     </div>
 
@@ -83,8 +96,7 @@ const CmmSemesterTable = ({
         <tbody>
           {Array.from({ length: rowCount }, (_, subjectIndex) => {
             const subject = semester.subjects[subjectIndex] as
-              | Record<string, any>
-              | undefined;
+              Record<string, any> | undefined;
             const grade = String(subject?.grades || "-")
               .trim()
               .toUpperCase();
@@ -142,7 +154,13 @@ const CmmSemesterTable = ({
   </section>
 );
 
-const CmmAcademicResult = ({ result }: { result: Record<string, any> }) => {
+const CmmAcademicResult = ({
+  result,
+  withBacklogs,
+}: {
+  result: Record<string, any>;
+  withBacklogs: boolean;
+}) => {
   const semesters = new Map<string, Record<string, any>>(
     result.semesters.map((semester: Record<string, any>) => [
       semester.semester,
@@ -192,6 +210,7 @@ const CmmAcademicResult = ({ result }: { result: Record<string, any> }) => {
                     semester={semester}
                     position={position}
                     rowCount={rowCount}
+                    withBacklogs={withBacklogs}
                   />
                 </div>
               ))}
@@ -255,8 +274,10 @@ const AcademicResult = ({
   result,
   academic = false,
   cmm = false,
+  withBacklogs = false,
 }: AcademicResultProps) => {
-  if (academic || cmm) return <CmmAcademicResult result={result} />;
+  if (academic || cmm)
+    return <CmmAcademicResult result={result} withBacklogs={withBacklogs} />;
 
   return (
     <div className="flex flex-col gap-6">

@@ -46,6 +46,8 @@ interface AcademicResultProps {
   result: Record<string, any>;
   academic: boolean;
   cmm?: boolean;
+  // Show SGPA counting backlogs (academic result only).
+  withBacklogs?: boolean;
 }
 
 interface AcademicResulProps {

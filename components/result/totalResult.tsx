@@ -1,15 +1,23 @@
+import { gpaWithBacklogs } from "./gpa";
 import React from "react";
 
 const TotalResult = ({
   CGPA,
   backlogs,
+  grades,
+  credits,
   cmm = false,
 }: {
   CGPA: any;
   backlogs: any;
+  grades?: any;
+  credits?: any;
   cmm?: boolean;
 }) => {
   const hasBacklogs = backlogs > 0;
+  // With backlogs JNTUH shows no CGPA, so show it counting them, labelled.
+  const withBacklogs = hasBacklogs ? gpaWithBacklogs(grades, credits) : null;
+  const shownCGPA = hasBacklogs ? (withBacklogs ?? "—") : CGPA;
 
   if (cmm) {
     return (
@@ -31,8 +39,13 @@ const TotalResult = ({
               Aggregate CGPA
             </p>
             <p className="mt-1 text-2xl font-extrabold tabular-nums">
-              {hasBacklogs ? "—" : CGPA}
+              {shownCGPA}
             </p>
+            {withBacklogs && (
+              <p className="text-[9px] font-semibold text-[#53605a] dark:text-gray-400">
+                with backlogs
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -48,10 +61,11 @@ const TotalResult = ({
             Backlogs
           </p>
           <p
-            className={`text-3xl font-extrabold ${hasBacklogs
+            className={`text-3xl font-extrabold ${
+              hasBacklogs
                 ? "text-red-500 dark:text-red-400"
                 : "text-emerald-600 dark:text-emerald-400"
-              }`}
+            }`}
           >
             {backlogs}
           </p>
@@ -68,8 +82,13 @@ const TotalResult = ({
             CGPA
           </p>
           <p className="text-3xl font-extrabold text-[#0b3954] dark:text-sky-400">
-            {hasBacklogs ? "—" : CGPA}
+            {shownCGPA}
           </p>
+          {withBacklogs && (
+            <span className="mt-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 px-2 py-0.5 rounded-full">
+              With backlogs
+            </span>
+          )}
           {!hasBacklogs && CGPA && (
             <span className="mt-0.5 text-[10px] font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-900/30 px-2 py-0.5 rounded-full">
               Cumulative

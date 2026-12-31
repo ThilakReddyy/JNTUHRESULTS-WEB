@@ -27,7 +27,7 @@ const AcademicResultResult = () => {
       if (academicResult) {
         setAcademicResult(academicResult);
         if (academicResult.serverStatus === false) {
-          toast.error("JNTUH SERVER is down!!!")
+          toast.error("JNTUH SERVER is down!!!");
         }
         return;
       }
@@ -54,10 +54,16 @@ const AcademicResultResult = () => {
         {academicResult ? (
           <>
             <ResultDetails details={academicResult.details} cmm />
-            <AcademicResult result={academicResult.results} academic={true} />
+            <AcademicResult
+              result={academicResult.results}
+              academic={true}
+              withBacklogs
+            />
             <TotalResult
               CGPA={academicResult.results.CGPA}
               backlogs={academicResult.results.backlogs}
+              grades={academicResult.results.grades}
+              credits={academicResult.results.credits}
               cmm
             />
           </>
