@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { LogOut } from "lucide-react";
 import {
   DropdownMenu,
@@ -95,6 +96,12 @@ export default function AccountMenu({
           <p className="truncate text-xs text-muted-foreground">{user.email}</p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/privacy">Privacy policy</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/delete-account">Delete Assistant account</Link>
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={handleSignOut} className="gap-2">
           <LogOut aria-hidden="true" className="h-4 w-4" />
           Sign out

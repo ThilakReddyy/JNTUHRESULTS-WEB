@@ -8,7 +8,7 @@ export default function PrivacyPolicy() {
       summary={
         <>
           Thilak Reddy operates JNTUH Connect. You can check results without
-          signing in. Only the web Assistant requires a Google account. See our <Link href="/terms">Terms of Service</Link>.
+          signing in. The Assistant on Android and the web requires a Google account. See our <Link href="/terms">Terms of Service</Link>.
         </>
       }
       sections={[
@@ -63,8 +63,16 @@ export default function PrivacyPolicy() {
           content: (
             <>
               <p>
-                Assistant sign-in and chat logs do not apply to the mobile
-                apps. Where enabled, result alerts associate a device ID,
+                The Android Assistant uses the same account and server-side
+                chat records as the web Assistant. Android Credential Manager
+                sends your Google ID token through the app to our server for
+                verification. The app keeps the session cookie and chat in memory.
+                Starting a new chat clears the conversation from the screen.
+                Signing out also clears the native session. A browser session
+                opened from the app is separate.
+              </p>
+              <p>
+                Where enabled, result alerts associate a device ID,
                 selected roll numbers and a push token with Firebase Cloud
                 Messaging on Android or Apple Push Notification service on iOS.
                 Manage alerts in your device settings.
@@ -72,7 +80,9 @@ export default function PrivacyPolicy() {
               <p>
                 Android builds with Firebase Analytics measure screen views.
                 Where enabled, Google AdMob shows native ads and may process
-                device identifiers, interactions and diagnostics. Google’s
+                device identifiers, interactions, diagnostics and IP addresses
+                (which can indicate approximate location) for advertising, analytics
+                and fraud prevention. Google’s
                 consent tool checks whether ads can be requested. When offered,
                 use Profile → About → Ad privacy choices. See the separate{" "}
                 <a href="https://github.com/ThilakReddyy/jntuhconnect-ios/blob/main/PRIVACY.md">
@@ -89,14 +99,14 @@ export default function PrivacyPolicy() {
           content: (
             <>
               <p>
-                These details apply only to the web{" "}
+                These details apply to the Android and web{" "}
                 <Link href="/assistant">Assistant</Link>. You must be at least
                 18 to use it. Any signed-in user can enter up to five roll
                 numbers per question, including numbers belonging to others.
                 Use only records you have permission to access.
               </p>
               <p>
-                Your browser sends questions to jntuhconnect-assistant.dhethi.com,
+                The app or browser sends questions to jntuhconnect-assistant.dhethi.com,
                 which runs on our own server in India behind Cloudflare Tunnel.
                 Read-only tools retrieve results, backlogs, credits, grace marks
                 eligibility, class ranks, notifications and calendars. The OpenAI
@@ -124,8 +134,7 @@ export default function PrivacyPolicy() {
           content: (
             <>
               <p>
-                Before your first question, Google OpenID Connect requests
-                openid, email and profile. We keep your Google account ID, email,
+                When you sign in, we use Google to verify your identity. We keep your Google account ID, email,
                 name, account status, creation time and last login. We do not
                 store a profile picture. Google data is used for sign-in, usage
                 limits and account management only, subject to the{" "}
@@ -134,7 +143,7 @@ export default function PrivacyPolicy() {
                 </a>.
               </p>
               <p>
-                A signed, necessary session cookie from
+                In a browser, a signed session cookie from
                 jntuhconnect-assistant.dhethi.com lasts about seven days with
                 Secure, HttpOnly and SameSite=Lax settings. It is for
                 authentication only. The current chat also stays in the tab’s
@@ -145,7 +154,7 @@ export default function PrivacyPolicy() {
                 Our server saves each chat linked to your account: your questions
                 and the answers in full, including any roll numbers you entered,
                 whether an answer was stopped or failed, any like or dislike with
-                its reason, token counts, cost and time. We use these records to
+                its reason, reports and their review status, token counts, cost and time. We use these records to
                 apply usage limits, fix wrong answers and prevent abuse.
               </p>
               <p>
@@ -153,12 +162,14 @@ export default function PrivacyPolicy() {
                 monitoring service. Before they leave our server, roll numbers,
                 email addresses and phone numbers are replaced with placeholders,
                 and your account is replaced by a pseudonymous code. Student names
-                in results are kept. Server logs are deleted after 14 days.
+                in results may remain. We use the pseudonymous account code
+                to locate related traces for deletion requests. Our Assistant logging system retains logs for 14 days.
               </p>
               <p>
                 We keep your account and saved chats until you ask us to delete
-                them. To delete them, email us from the address you signed in
-                with. You can also revoke access in your{" "}
+                them. <Link href="/delete-account">Request account and data deletion</Link>{" "}
+                from your sign-in address. Signing out or starting a new chat
+                leaves server records in place. You can also revoke access in your{" "}
                 <a href="https://myaccount.google.com/permissions">Google settings</a>.
                 Revocation alone does not delete records. Retention is subject
                 to applicable legal requirements.

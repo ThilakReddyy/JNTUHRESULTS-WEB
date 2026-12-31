@@ -39,7 +39,9 @@ export default function Terms() {
                 wrong, even when they sound confident. Check important results,
                 deadlines and eligibility decisions on the{" "}
                 <a href="https://jntuh.ac.in/">official JNTUH website</a> or
-                with the university before acting.
+                with the university before acting. Use Report below an answer
+                to flag offensive, unsafe, inaccurate or privacy-invasive content
+                for review. Avoid including personal information in reports.
               </p>
             </>
           ),
@@ -60,7 +62,8 @@ export default function Terms() {
                 Use only one Assistant account per person. Keep your credentials
                 private, sign out on shared devices and report suspected
                 unauthorized access promptly. Public result lookup remains
-                available without an Assistant account.
+                available without an Assistant account. To remove your profile
+                and saved chats, <Link href="/delete-account">request account deletion</Link>.
               </p>
             </>
           ),
@@ -99,8 +102,9 @@ export default function Terms() {
             <p>
               Each Assistant account can ask up to 10 questions per minute and
               150 questions in any 24 hours, with up to five roll numbers per
-              question. Daily model usage per account and in total is also
-              capped, so the Assistant may pause until midnight India time.
+              question. Each account has a daily limit of 1,000,000 model tokens
+              including input and output. This resets at midnight India time.
+              A shared daily spending limit may pause answers earlier.
               We may change limits or pause features to manage demand. We may
               restrict access, suspend or block accounts for misuse, violations
               of these terms or risks to people or the service. Contact us if

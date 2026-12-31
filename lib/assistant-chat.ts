@@ -138,3 +138,16 @@ export async function sendFeedback(
   );
   if (!response.ok) throw await errorFrom(response);
 }
+
+export async function sendReport(messageId: string, category: string, details: string) {
+  const response = await fetch(
+    `${assistantUrl}/chat/messages/${encodeURIComponent(messageId)}/report`,
+    {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ category, details: details.trim() || null }),
+    },
+  );
+  if (!response.ok) throw await errorFrom(response);
+}

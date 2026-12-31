@@ -32,6 +32,8 @@ import {
   useAssistantSession,
 } from "@/customhooks/assistant-session";
 import {
+  AssistantError,
+  sendReport,
   type AssistantMessage,
   type Feedback,
   MAX_QUESTION_LENGTH,
@@ -313,6 +315,7 @@ function Answer({
 }) {
   const streaming = message.status === "streaming";
   const canRate = message.status === "complete" && message.messageId;
+  const canReport = !streaming && message.content && message.messageId;
   return (
     <article className=" p-4 max-w-4xl" aria-busy={streaming}>
       {message.content ? (
@@ -334,8 +337,9 @@ function Answer({
         </p>
       )}
 
-      {canRate && (
-        <footer className="mt-3 flex gap-2   text-xs">
+      {(canRate || canReport) && (
+        <footer className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+          {canRate && <>
           <button
             type="button"
             onClick={onLike}
@@ -354,7 +358,9 @@ function Answer({
           >
             <ThumbsDown aria-hidden="true" className="h-3.5 w-3.5" />
           </button>
+          </>}
           <CopyButton text={message.content} />
+          {canReport && <ReportButton messageId={canReport} />}
         </footer>
       )}
     </article>
@@ -594,5 +600,62 @@ function DislikeDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function ReportButton({ messageId }: { messageId: string }) {
+  const [open, setOpen] = useState(false);
+  const [category, setCategory] = useState("");
+  const [details, setDetails] = useState("");
+  const [pending, setPending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const { refresh } = useAssistantSession();
+
+  async function submit() {
+    if (!category || pending || sent) return;
+    setPending(true);
+    try {
+      await sendReport(messageId, category, details);
+      setSent(true);
+      setOpen(false);
+      setDetails("");
+      toast.success("Report sent for review.");
+    } catch (error) {
+      if (error instanceof AssistantError && error.status === 401) await refresh();
+      toast.error("Report not sent. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <>
+      <button className="px-2 py-2 underline" type="button" disabled={sent} onClick={() => setOpen(true)}>
+        {sent ? "Reported" : "Report"}
+      </button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Report answer</DialogTitle></DialogHeader>
+          <p>Our team will review this answer. Leave out personal details.</p>
+          <label htmlFor="report-kind">Reason</label>
+          <select id="report-kind" className="border bg-background p-2" value={category} onChange={(e) => setCategory(e.target.value)}>
+            <option value="">Choose a reason</option>
+            <option value="incorrect">Incorrect academic information</option>
+            <option value="offensive">Offensive content</option>
+            <option value="privacy">Privacy violation</option>
+            <option value="harmful">Harmful or misleading</option>
+            <option value="other">Other</option>
+          </select>
+          <label htmlFor="report-notes">Details (optional)</label>
+          <textarea id="report-notes" className="border bg-background p-2" maxLength={1000} rows={3}
+            value={details} onChange={(e) => setDetails(e.target.value)} />
+          <DialogFooter>
+            <button type="button" className="border px-4 py-2" onClick={() => setOpen(false)}>Cancel</button>
+            <button type="button" className="bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
+              disabled={!category || pending} onClick={submit}>{pending ? "Sending…" : "Send report"}</button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

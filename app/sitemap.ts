@@ -24,6 +24,7 @@ const routes = [
   "/notifications",
   "/notifications/examcode",
   "/privacy",
+  "/delete-account",
   "/resultcontrast",
   "/syllabus",
   "/terms",

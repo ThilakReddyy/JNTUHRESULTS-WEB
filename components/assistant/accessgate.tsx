@@ -33,6 +33,9 @@ const AccessGate = ({ signInUrl }: { signInUrl: string }) => {
         <p className="mt-2.5 text-sm leading-[22px] text-muted-foreground">
           You must be at least 18 to use the Assistant. We use your Google
           account to sign you in, manage access and apply usage limits.
+          We store chats and send your questions, conversation context and
+          relevant academic records to OpenAI. Use only records you have
+          permission to access.
         </p>
       </div>
 
@@ -56,7 +59,7 @@ const AccessGate = ({ signInUrl }: { signInUrl: string }) => {
       <div>
         <SignInButton signInUrl={signInUrl} />
         <p className="mt-2 text-center text-muted-foreground">
-          By continuing, you agree to our{" "}
+          By continuing, you confirm you are 18 or older and agree to our{" "}
           <Link href="/terms" className="underline underline-offset-2">
             Terms of Service
           </Link>{" "}

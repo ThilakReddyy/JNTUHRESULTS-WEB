@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-const email = "thilakreddypothuganti@gmail.com";
+export const supportEmail = "thilakreddypothuganti@gmail.com";
 
 export function Contact() {
-  return <a href={`mailto:${email}`}>{email}</a>;
+  return <a href={`mailto:${supportEmail}`}>{supportEmail}</a>;
 }
 
 type LegalPageProps = {
@@ -24,7 +24,7 @@ export default function LegalPage({ title, summary, sections }: LegalPageProps) 
           {title}
         </h1>
         <p className="mb-5 text-sm text-muted-foreground">
-          Last updated <time dateTime="2026-12-31">31 December 2026</time> · Effective on publication
+          Last updated <time dateTime="2027-01-01">1 January 2027</time> · Effective on publication
         </p>
         <p>{summary}</p>
       </header>
