@@ -4,6 +4,7 @@ import {
   Check,
   Copy,
   SendHorizontal,
+  Sparkles,
   Square,
   ThumbsDown,
   ThumbsUp,
@@ -38,6 +39,7 @@ import {
   type Step,
 } from "@/lib/assistant-chat";
 import { setStartNewChat } from "@/lib/assistant-new-chat";
+import { cn } from "@/lib/utils";
 
 // A deliberately plain chat. Layout and styling are meant to be replaced.
 
@@ -108,6 +110,18 @@ export default function AssistantChat({
   const earlier =
     lastQuestion < 0 ? chat.messages : chat.messages.slice(0, lastQuestion);
   const latest = lastQuestion < 0 ? [] : chat.messages.slice(lastQuestion);
+  // A new chat: the greeting and the input box sit together in the middle of
+  // the screen. After the first question the box moves to the bottom.
+  const fresh = chat.loaded && !hasMessages;
+
+  const composer = (
+    <Composer
+      disabled={!available}
+      streaming={chat.streaming}
+      onSend={chat.send}
+      onStop={chat.stop}
+    />
+  );
 
   async function rate(id: string, feedback: Feedback, reason?: string) {
     try {
@@ -148,34 +162,42 @@ export default function AssistantChat({
     >
       <div
         ref={scroller}
-        className="relative flex-1 overflow-y-auto px-4 py-6 sm:px-6"
+        className={cn(
+          "relative flex-1 overflow-y-auto px-4 py-6 sm:px-6",
+          // Slightly above the middle, where the eye lands first.
+          fresh && "flex flex-col justify-center pb-[12vh]",
+        )}
       >
-        <div className="mx-auto flex  flex-col gap-4 max-w-4xl mb-32">
-          {!available && <UnavailableNotice />}
-          {chat.loaded && chat.messages.length === 0 && (
-            <Empty name={user.name} />
-          )}
-          {earlier.map(renderMessage)}
-          {latest.length > 0 && (
-            <div
-              ref={latestTurn}
-              className="flex flex-col gap-4"
-              // 11rem = this box's top and bottom padding (py-6) plus the
-              // list's bottom margin (mb-32). Change it if those change.
-              style={{ minHeight: `calc(${screenHeight}px - 11rem)` }}
-            >
-              {latest.map(renderMessage)}
-            </div>
-          )}
-        </div>
+        {fresh ? (
+          <div className="flex flex-col gap-6">
+            {!available && (
+              <div className="mx-auto w-full max-w-4xl">
+                <UnavailableNotice />
+              </div>
+            )}
+            <Greeting name={user.name} />
+            {composer}
+          </div>
+        ) : (
+          <div className="mx-auto flex  flex-col gap-4 max-w-4xl mb-32">
+            {!available && <UnavailableNotice />}
+            {earlier.map(renderMessage)}
+            {latest.length > 0 && (
+              <div
+                ref={latestTurn}
+                className="flex flex-col gap-4"
+                // 11rem = this box's top and bottom padding (py-6) plus the
+                // list's bottom margin (mb-32). Change it if those change.
+                style={{ minHeight: `calc(${screenHeight}px - 11rem)` }}
+              >
+                {latest.map(renderMessage)}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      <Composer
-        disabled={!available}
-        streaming={chat.streaming}
-        onSend={chat.send}
-        onStop={chat.stop}
-      />
+      {chat.loaded && !fresh && composer}
 
       <DislikeDialog
         open={dislikeId !== null}
@@ -208,18 +230,26 @@ function useVisibleHeight() {
   return height;
 }
 
-function Empty({ name }: { name: string }) {
+function greeting(hour: number) {
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+// Shown only after the chat has loaded in the browser, so the local time is
+// safe to use (no server render to disagree with).
+function Greeting({ name }: { name: string }) {
   const firstName = name.split(" ")[0] || name;
   return (
-    <div className="py-16 text-center">
-      <h2 className="text-2xl font-bold">
-        Hi {firstName}, what do you want to know?
-      </h2>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Ask about results, backlogs, credits, comparisons of up to 5 roll
-        numbers, notifications or the academic calendar.
-      </p>
-    </div>
+    <h2 className="flex items-center justify-center gap-3 text-center text-3xl font-extrabold tracking-tight sm:text-4xl">
+      <Sparkles
+        aria-hidden="true"
+        className="h-7 w-7 shrink-0 text-highlight sm:h-8 sm:w-8"
+      />
+      <span>
+        {greeting(new Date().getHours())}, {firstName}
+      </span>
+    </h2>
   );
 }
 
