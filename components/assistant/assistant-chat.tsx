@@ -473,6 +473,11 @@ function Composer({
   }, [text]);
 
   const nearLimit = text.length > MAX_QUESTION_LENGTH - 200;
+  // On phones the keyboard leaves little room, so the disclaimer hides while
+  // the student types.
+  const phone = usePhone();
+  const [typing, setTyping] = useState(false);
+  const disclaimer = showDisclaimer && !(phone && typing);
   return (
     <form onSubmit={submit} className=" px-4 mb-3 sm:px-6">
       <div className="mx-auto flex max-w-4xl items-end gap-2 border ">
@@ -487,6 +492,8 @@ function Composer({
           maxLength={MAX_QUESTION_LENGTH}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onKeyDown}
+          onFocus={() => setTyping(true)}
+          onBlur={() => setTyping(false)}
           disabled={disabled}
           placeholder={
             disabled
@@ -519,9 +526,9 @@ function Composer({
           </button>
         )}
       </div>
-      {(showDisclaimer || nearLimit) && (
+      {(disclaimer || nearLimit) && (
         <p className="mx-auto mt-2 flex   max-w-3xl justify-center gap-2 text-xs text-muted-foreground">
-          {showDisclaimer && (
+          {disclaimer && (
             <span>
               AI can make mistakes. Check important results on the official
               JNTUH website.
