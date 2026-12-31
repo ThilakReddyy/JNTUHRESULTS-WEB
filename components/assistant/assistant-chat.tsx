@@ -57,24 +57,29 @@ export default function AssistantChat({
   const chat = useAssistantChat(user.email, refresh, onUnavailable);
   const [dislikeId, setDislikeId] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  const latestTurn = useRef<HTMLDivElement>(null);
   const visibleHeight = useVisibleHeight();
 
   // The navbar's New chat button (in place of the bell on this page).
   const hasMessages = chat.messages.length > 0;
+  // A new chat: the greeting and the input box sit together in the middle of
+  // the screen. After the first question the box moves to the bottom.
+  const fresh = chat.loaded && !hasMessages;
   const { newChat } = chat;
   useEffect(() => {
     setStartNewChat(hasMessages ? newChat : null);
     return () => setStartNewChat(null);
   }, [hasMessages, newChat]);
-  // When a question is sent, it scrolls to the top of the chat with empty space
-  // below it, and the answer fills that space. The answer never scrolls the chat
-  // while it arrives; the student scrolls down to read a long one. The newest
-  // question and its answer fill at least one screen so the question can reach
-  // the top.
+  // When a question is sent, it scrolls up to the top of the screen and the
+  // answer fills the space below it; the newest question and its answer fill
+  // at least one screen so the question can reach the top. While the answer
+  // streams, the chat follows it down. Scrolling up stops that; scrolling back
+  // to the bottom starts it again. A reload opens at the bottom.
   const [screenHeight, setScreenHeight] = useState(0);
   const questions = chat.messages.filter((m) => m.role === "user").length;
   const shownQuestions = useRef(0);
+  const content = useRef<HTMLDivElement>(null);
+  // Whether the chat keeps itself scrolled to the bottom.
+  const following = useRef(true);
 
   useEffect(() => {
     const box = scroller.current;
@@ -83,36 +88,55 @@ export default function AssistantChat({
       setScreenHeight(box.clientHeight),
     );
     observer.observe(box);
-    return () => observer.disconnect();
+    // Only the student scrolls up: the chat's own scrolling and new text
+    // never move it up. Near the bottom, following starts again.
+    let lastTop = box.scrollTop;
+    const onScroll = () => {
+      const fromBottom = box.scrollHeight - box.scrollTop - box.clientHeight;
+      if (box.scrollTop < lastTop - 2) following.current = false;
+      if (fromBottom < 48) following.current = true;
+      lastTop = box.scrollTop;
+    };
+    box.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      box.removeEventListener("scroll", onScroll);
+    };
   }, []);
+
+  // Follow the answer as it grows (also tables, charts and the restored chat).
+  useEffect(() => {
+    const box = scroller.current;
+    const list = content.current;
+    if (!box || !list) return;
+    const observer = new ResizeObserver(() => {
+      if (following.current) box.scrollTop = box.scrollHeight;
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [fresh]);
 
   useEffect(() => {
     const box = scroller.current;
-    const turn = latestTurn.current;
     const firstShow = shownQuestions.current === 0;
-    if (!box || !turn || questions <= shownQuestions.current) {
+    if (!box || questions <= shownQuestions.current) {
       shownQuestions.current = questions;
       return;
     }
     shownQuestions.current = questions;
-    const padding = parseFloat(getComputedStyle(box).paddingTop);
-    const top =
-      box.scrollTop +
-      turn.getBoundingClientRect().top -
-      box.getBoundingClientRect().top -
-      padding;
+    following.current = true;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // A chat restored after a reload jumps straight to its last question.
-    box.scrollTo({ top, behavior: firstShow || calm ? "auto" : "smooth" });
+    // A chat restored after a reload jumps straight to the bottom.
+    box.scrollTo({
+      top: box.scrollHeight,
+      behavior: firstShow || calm ? "auto" : "smooth",
+    });
   }, [questions, screenHeight]);
 
   const lastQuestion = chat.messages.findLastIndex((m) => m.role === "user");
   const earlier =
     lastQuestion < 0 ? chat.messages : chat.messages.slice(0, lastQuestion);
   const latest = lastQuestion < 0 ? [] : chat.messages.slice(lastQuestion);
-  // A new chat: the greeting and the input box sit together in the middle of
-  // the screen. After the first question the box moves to the bottom.
-  const fresh = chat.loaded && !hasMessages;
   // On phones the box stays at the bottom, within reach of the thumb; only
   // the greeting sits in the middle.
   const phone = usePhone();
@@ -185,12 +209,14 @@ export default function AssistantChat({
             {centreComposer && composer}
           </div>
         ) : (
-          <div className="mx-auto flex  flex-col gap-4 max-w-4xl mb-32">
+          <div
+            ref={content}
+            className="mx-auto flex  flex-col gap-4 max-w-4xl mb-32"
+          >
             {!available && <UnavailableNotice />}
             {earlier.map(renderMessage)}
             {latest.length > 0 && (
               <div
-                ref={latestTurn}
                 className="flex flex-col gap-4"
                 // 11rem = this box's top and bottom padding (py-6) plus the
                 // list's bottom margin (mb-32). Change it if those change.
