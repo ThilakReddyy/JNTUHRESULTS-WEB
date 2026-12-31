@@ -113,6 +113,10 @@ export default function AssistantChat({
   // A new chat: the greeting and the input box sit together in the middle of
   // the screen. After the first question the box moves to the bottom.
   const fresh = chat.loaded && !hasMessages;
+  // On phones the box stays at the bottom, within reach of the thumb; only
+  // the greeting sits in the middle.
+  const phone = usePhone();
+  const centreComposer = fresh && !phone;
 
   const composer = (
     <Composer
@@ -178,7 +182,7 @@ export default function AssistantChat({
               </div>
             )}
             <Greeting name={user.name} />
-            {composer}
+            {centreComposer && composer}
           </div>
         ) : (
           <div className="mx-auto flex  flex-col gap-4 max-w-4xl mb-32">
@@ -199,7 +203,7 @@ export default function AssistantChat({
         )}
       </div>
 
-      {chat.loaded && !fresh && composer}
+      {chat.loaded && !centreComposer && composer}
 
       <DislikeDialog
         open={dislikeId !== null}
@@ -211,6 +215,19 @@ export default function AssistantChat({
       />
     </div>
   );
+}
+
+// True on phone-width screens (below Tailwind's sm breakpoint).
+function usePhone() {
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 639px)");
+    const update = () => setPhone(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return phone;
 }
 
 // The height of the part of the screen the student can see. It shrinks when
