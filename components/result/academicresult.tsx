@@ -260,7 +260,7 @@ const gradeConfig = (grade: string) => {
       bg: "bg-yellow-100 dark:bg-yellow-900/40",
       text: "text-yellow-700 dark:text-yellow-400",
     };
-  if (g === "F" || g == "AB")
+  if (g === "F" || g === "AB")
     return {
       bg: "bg-transparent",
       text: "text-[#ff0000] dark:text-[#ff0000]",
