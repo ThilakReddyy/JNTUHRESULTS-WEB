@@ -5,7 +5,8 @@ const gradeColor = (value: unknown) => {
   const grade = String(value || "")
     .trim()
     .toUpperCase();
-  if (grade === "F") return "text-[#ff0000] dark:text-[#ff0000]";
+  if (grade === "F" || grade == "AB")
+    return "text-[#ff0000] dark:text-[#ff0000]";
   if (grade === "O") return "text-[#008000] dark:text-[#22c55e]";
   return "";
 };
@@ -49,41 +50,43 @@ const Subjects = ({ semester }: { semester: Exam }) => (
         </tr>
       </thead>
       <tbody>
-        {semester.subjects.map((subject: Record<string, any>, index: number) => (
-          <tr
-            key={subject.subjectCode || index}
-            className="h-11 text-[11px] [&>td]:border-b [&>td]:border-r [&>td]:border-[#7b867f] last:[&>td]:border-b-0 dark:[&>td]:border-white/10"
-          >
-            <td className="px-2 text-center font-mono">
-              <span className="text-sm font-semibold sm:text-[11px]">
-                {subject.subjectCode}
-              </span>
-              <span className="mt-0.5 block text-[8px] font-medium uppercase leading-tight text-[#53605a] dark:text-gray-400 sm:hidden">
-                {subject.subjectName}
-              </span>
-            </td>
-            <td className="hidden px-3 py-2 font-medium uppercase leading-snug sm:table-cell">
-              {subject.subjectName}
-            </td>
-            <td className="px-0.5 text-center tabular-nums sm:px-2">
-              {formatResultMark(subject.internalMarks)}
-            </td>
-            <td className="px-0.5 text-center tabular-nums sm:px-2">
-              {formatResultMark(subject.externalMarks)}
-            </td>
-            <td className="px-0.5 text-center font-semibold tabular-nums sm:px-2">
-              {formatResultMark(subject.totalMarks)}
-            </td>
-            <td
-              className={`px-0.5 text-center font-bold uppercase sm:px-2 ${gradeColor(subject.grades)}`}
+        {semester.subjects.map(
+          (subject: Record<string, any>, index: number) => (
+            <tr
+              key={subject.subjectCode || index}
+              className="h-11 text-[11px] [&>td]:border-b [&>td]:border-r [&>td]:border-[#7b867f] last:[&>td]:border-b-0 dark:[&>td]:border-white/10"
             >
-              {subject.grades || "—"}
-            </td>
-            <td className="border-r-0 px-0.5 text-center tabular-nums sm:px-2">
-              {Number(subject.credits || 0).toFixed(1)}
-            </td>
-          </tr>
-        ))}
+              <td className="px-2 text-center font-mono">
+                <span className="text-sm font-semibold sm:text-[11px]">
+                  {subject.subjectCode}
+                </span>
+                <span className="mt-0.5 block text-[8px] font-medium uppercase leading-tight text-[#53605a] dark:text-gray-400 sm:hidden">
+                  {subject.subjectName}
+                </span>
+              </td>
+              <td className="hidden px-3 py-2 font-medium uppercase leading-snug sm:table-cell">
+                {subject.subjectName}
+              </td>
+              <td className="px-0.5 text-center tabular-nums sm:px-2">
+                {formatResultMark(subject.internalMarks)}
+              </td>
+              <td className="px-0.5 text-center tabular-nums sm:px-2">
+                {formatResultMark(subject.externalMarks)}
+              </td>
+              <td className="px-0.5 text-center font-semibold tabular-nums sm:px-2">
+                {formatResultMark(subject.totalMarks)}
+              </td>
+              <td
+                className={`px-0.5 text-center font-bold uppercase sm:px-2 ${gradeColor(subject.grades)}`}
+              >
+                {subject.grades || "—"}
+              </td>
+              <td className="border-r-0 px-0.5 text-center tabular-nums sm:px-2">
+                {Number(subject.credits || 0).toFixed(1)}
+              </td>
+            </tr>
+          ),
+        )}
       </tbody>
     </table>
   </div>
