@@ -50,7 +50,6 @@ const AcademicResultResult = () => {
             Semester-wise Performance Overview
           </p>
         </div>
-
         {academicResult ? (
           <>
             <ResultDetails details={academicResult.details} cmm />

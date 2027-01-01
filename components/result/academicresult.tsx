@@ -134,7 +134,7 @@ const CmmSemesterTable = ({
                 </td>
                 <td
                   className={`border-r px-1 text-center font-bold ${
-                    grade === "F"
+                    grade === "F" || grade === "AB"
                       ? "text-[#ff0000] dark:text-[#ff0000]"
                       : grade === "O"
                         ? "text-[#008000] dark:text-[#22c55e]"
