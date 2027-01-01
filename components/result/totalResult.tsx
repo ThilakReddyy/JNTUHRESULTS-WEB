@@ -1,22 +1,19 @@
-import { gpaWithBacklogs } from "./gpa";
 import React from "react";
 
 const TotalResult = ({
   CGPA,
   backlogs,
-  grades,
-  credits,
+  CGPAWithBacklogs,
   cmm = false,
 }: {
   CGPA: any;
   backlogs: any;
-  grades?: any;
-  credits?: any;
+  CGPAWithBacklogs?: string | null;
   cmm?: boolean;
 }) => {
   const hasBacklogs = backlogs > 0;
   // With backlogs JNTUH shows no CGPA, so show it counting them, labelled.
-  const withBacklogs = hasBacklogs ? gpaWithBacklogs(grades, credits) : null;
+  const withBacklogs = hasBacklogs ? (CGPAWithBacklogs ?? null) : null;
   const shownCGPA = hasBacklogs ? (withBacklogs ?? "—") : CGPA;
 
   if (cmm) {

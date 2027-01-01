@@ -9,6 +9,7 @@ import HeroSection from "@/components/journey/HeroSection";
 import SGPAChart from "@/components/journey/SGPAChart";
 import SemesterStory from "@/components/journey/SemesterStory";
 import CGPASimulator from "@/components/journey/CGPASimulator";
+import { cgpaWithBacklogs } from "@/components/result/gpa";
 import ResultDetailsSkeleton from "@/components/skeleton/ResultDetailsSkeleton";
 import AcademicResultSkeleton from "@/components/skeleton/AcademicResultsSkeleton";
 
@@ -108,7 +109,14 @@ const JourneyResultPage = () => {
       <SemesterStory semesters={results.semesters ?? []} />
       <CGPASimulator
         semesters={results.semesters ?? []}
-        currentCGPA={results.CGPA}
+        currentCGPA={
+          parseFloat(results.CGPA) > 0
+            ? results.CGPA
+            : (cgpaWithBacklogs(results) ?? results.CGPA)
+        }
+        withBacklogs={
+          !(parseFloat(results.CGPA) > 0) && cgpaWithBacklogs(results) !== null
+        }
       />
 
       <div className="flex justify-center text-[10px] text-gray-400 pt-4 pb-2">

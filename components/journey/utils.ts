@@ -1,3 +1,5 @@
+import { subjectMaxCredits } from "@/components/result/gpa";
+
 export const GRADE_POINTS: Record<string, number> = {
   O: 10, "A+": 9, A: 8, "B+": 7, B: 6, C: 5,
   F: 0, AB: 0, ABS: 0, "-": 0, P: 0,
@@ -20,7 +22,7 @@ export function computeSimulatedCGPA(
   let totalCredits = 0;
   for (const sem of semesters) {
     for (const sub of sem.subjects ?? []) {
-      const credits = Number(sub.credits) || 0;
+      const credits = subjectMaxCredits(sub);
       const grade = overrides[sub.subjectCode] ?? sub.grades;
       totalPoints += gradeToPoints(grade) * credits;
       totalCredits += credits;

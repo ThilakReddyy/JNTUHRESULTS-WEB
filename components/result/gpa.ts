@@ -1,22 +1,25 @@
 // SGPA and CGPA counting the subjects that still have backlogs.
 //
-// The backend gives a failed subject (F, Ab, -) its real credits and counts
-// them in semesterCredits and credits, while semesterGrades and grades
-// (grade points x credits) get nothing for it. So grade points / credits is
-// the GPA with the backlogs counted as 0. JNTUH itself awards no SGPA or CGPA
-// until every backlog is cleared, so the page labels this "with backlogs".
+// JNTUH stores a failed subject (F, Ab, -) with 0 credits, so credits and
+// semesterCredits are the credits earned. The backend also sends maxCredits,
+// semesterMaxCredits and totalMaxCredits, which include the failed subjects'
+// real credits, and works out SGPAWithBacklogs and CGPAWithBacklogs from them:
+// grade points / max credits, with each backlog counted as 0. JNTUH itself
+// awards no SGPA or CGPA until every backlog is cleared, so the page labels
+// these "with backlogs". They are never worked out here from credits, which
+// would leave the failed subjects out and give a number that is too high.
 
-const toNumber = (value: unknown) => {
+const gpa = (value: unknown) => {
   const n = typeof value === "number" ? value : parseFloat(String(value ?? ""));
-  return Number.isFinite(n) ? n : 0;
+  return Number.isFinite(n) && n > 0 ? n.toFixed(2) : null;
 };
 
-// toFixed(2) rounds the same way as the backend's round(grades / credits, 2).
-export function gpaWithBacklogs(grades: unknown, credits: unknown) {
-  const c = toNumber(credits);
-  if (c <= 0) return null;
-  return (toNumber(grades) / c).toFixed(2);
-}
-
 export const semesterGpaWithBacklogs = (semester: Record<string, any>) =>
-  gpaWithBacklogs(semester.semesterGrades, semester.semesterCredits);
+  gpa(semester.SGPAWithBacklogs);
+
+export const cgpaWithBacklogs = (results: Record<string, any>) =>
+  gpa(results.CGPAWithBacklogs);
+
+// What a subject is worth in credits, failed or not.
+export const subjectMaxCredits = (subject: Record<string, any>) =>
+  Number(subject.maxCredits ?? subject.credits) || 0;

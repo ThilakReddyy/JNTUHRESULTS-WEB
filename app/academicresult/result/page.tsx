@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import ResultDetails from "@/components/result/details";
 import AcademicResult from "@/components/result/academicresult";
 import TotalResult from "@/components/result/totalResult";
+import { cgpaWithBacklogs } from "@/components/result/gpa";
 import ResultDetailsSkeleton from "@/components/skeleton/ResultDetailsSkeleton";
 import AcademicResultSkeleton from "@/components/skeleton/AcademicResultsSkeleton";
 import Print from "@/components/download/print";
@@ -61,8 +62,7 @@ const AcademicResultResult = () => {
             <TotalResult
               CGPA={academicResult.results.CGPA}
               backlogs={academicResult.results.backlogs}
-              grades={academicResult.results.grades}
-              credits={academicResult.results.credits}
+              CGPAWithBacklogs={cgpaWithBacklogs(academicResult.results)}
               cmm
             />
           </>

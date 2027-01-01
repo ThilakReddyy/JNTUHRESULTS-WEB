@@ -2,10 +2,13 @@
 
 import { useState, useMemo } from "react";
 import { isFailGrade, computeSimulatedCGPA, gradeToPoints } from "./utils";
+import { subjectMaxCredits } from "@/components/result/gpa";
 
 interface CGPASimulatorProps {
   semesters: any[];
   currentCGPA: string;
+  // currentCGPA is CGPAWithBacklogs, as JNTUH shows no CGPA with backlogs.
+  withBacklogs?: boolean;
 }
 
 const TARGET_GRADES = [
@@ -17,7 +20,11 @@ const TARGET_GRADES = [
   { label: "O  (10 pts)", value: "O" },
 ];
 
-const CGPASimulator = ({ semesters, currentCGPA }: CGPASimulatorProps) => {
+const CGPASimulator = ({
+  semesters,
+  currentCGPA,
+  withBacklogs = false,
+}: CGPASimulatorProps) => {
   const backlogs = useMemo(() => {
     const list: Array<{
       subjectCode: string;
@@ -31,7 +38,7 @@ const CGPASimulator = ({ semesters, currentCGPA }: CGPASimulatorProps) => {
           list.push({
             subjectCode: sub.subjectCode,
             subjectName: sub.subjectName,
-            credits: Number(sub.credits) || 0,
+            credits: subjectMaxCredits(sub),
             semester: sem.semester,
           });
         }
@@ -109,6 +116,11 @@ const CGPASimulator = ({ semesters, currentCGPA }: CGPASimulatorProps) => {
             <p className="text-4xl font-bold text-gray-700 dark:text-gray-200 tabular-nums">
               {currentCGPA}
             </p>
+            {withBacklogs && (
+              <p className="mt-1 text-[10px] font-semibold text-amber-700 dark:text-amber-400">
+                with backlogs
+              </p>
+            )}
           </div>
           <div className="text-gray-300 dark:text-gray-600 text-xl font-light">→</div>
           <div className="text-center">
