@@ -96,7 +96,8 @@ const CmmSemesterTable = ({
         <tbody>
           {Array.from({ length: rowCount }, (_, subjectIndex) => {
             const subject = semester.subjects[subjectIndex] as
-              Record<string, any> | undefined;
+              | Record<string, any>
+              | undefined;
             const grade = String(subject?.grades || "-")
               .trim()
               .toUpperCase();
@@ -259,7 +260,7 @@ const gradeConfig = (grade: string) => {
       bg: "bg-yellow-100 dark:bg-yellow-900/40",
       text: "text-yellow-700 dark:text-yellow-400",
     };
-  if (g === "F")
+  if (g === "F" || g == "AB")
     return {
       bg: "bg-transparent",
       text: "text-[#ff0000] dark:text-[#ff0000]",
